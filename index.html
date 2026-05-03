@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mật Mã Di Sản - Hành Trình Xứ Nghệ</title>
+    <!-- Thư viện React & Babel (Chạy tốt nhất nếu đã cache hoặc có mạng lần đầu) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS cho giao diện -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .animate-bounce-slow { animation: bounce 3s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(-5%); } 50% { transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const GAME_DATA = [
+            {
+                id: 1,
+                name: "Nhóm 1: Tín ngưỡng Dân gian",
+                bgGradient: "from-amber-400 to-orange-600",
+                cardColor: "bg-amber-600",
+                icon: "🕯️",
+                image: "https://images.unsplash.com/photo-1600172454132-1ce82b6b063d?auto=format&fit=crop&w=1200&q=80",
+                questions: [
+                    { q: "Sự khác biệt cơ bản nhất giữa 'tín ngưỡng' và 'mê tín dị đoan' là gì?", options: ["Tín ngưỡng hướng thiện, mang giá trị văn hóa; mê tín là niềm tin mù quáng, gây hại.", "Cả hai đều là những hủ tục cần được loại bỏ khỏi đời sống văn hóa.", "Tín ngưỡng chỉ có ở nông thôn, mê tín dị đoan chỉ có ở thành thị.", "Tín ngưỡng gây tốn kém tiền bạc nhiều hơn mê tín dị đoan."], correct: 0 },
+                    { q: "Tục thờ cúng tổ tiên của người dân Nghệ An chủ yếu thể hiện đạo lí truyền thống nào?", options: ["Tôn sư trọng đạo.", "Uống nước nhớ nguồn.", "Lá lành đùm lá rách.", "Thương người như thể thương thân."], correct: 1 },
+                    { q: "Trong tín ngưỡng làng xã, Thần Thành Hoàng thường là những nhân vật nào?", options: ["Những vị thần tiên trên trời.", "Những người giàu có nhất vùng.", "Người có công lập làng, bảo vệ dân, truyền nghề.", "Chỉ là các vị vua chúa thời xưa."], correct: 2 },
+                    { q: "Thời xưa, công trình kiến trúc nào thường là không gian sinh hoạt tín ngưỡng chung của cả một làng quê?", options: ["Nhà thờ họ.", "Đình làng.", "Chùa chiền.", "Nhà văn hóa."], correct: 1 },
+                    { q: "Việc người dân Nghệ An lập đền thờ Vua Mai Hắc Đế, Nguyễn Biểu mang ý nghĩa gì?", options: ["Cầu mong một năm mưa thuận gió hòa.", "Suy tôn và tri ân những anh hùng có công với đất nước.", "Biểu hiện của tín ngưỡng phồn thực.", "Giải trí trong các dịp lễ hội mùa xuân."], correct: 1 }
+                ]
+            },
+            {
+                id: 2,
+                name: "Nhóm 2: Tín ngưỡng Thờ Mẫu",
+                bgGradient: "from-pink-500 to-rose-700",
+                cardColor: "bg-rose-600",
+                icon: "🌊",
+                image: "https://images.unsplash.com/photo-1599708153386-62bf3f034eb8?auto=format&fit=crop&w=1200&q=80",
+                questions: [
+                    { q: "Tín ngưỡng thờ Mẫu ở Nghệ An có đặc trưng nổi bật nào so với các vùng miền khác?", options: ["Chỉ thực hiện trong không gian cung đình.", "Chủ yếu là tín ngưỡng thờ Nữ thần gắn liền với vùng sông nước biển cả.", "Không tổ chức các lễ hội rước kiệu.", "Chỉ thờ duy nhất một vị Mẫu Thượng Ngàn."], correct: 1 },
+                    { q: "Đền Cờn (thị xã Hoàng Mai) nổi tiếng linh thiêng là nơi thờ nhân vật nào?", options: ["Bà Chúa Kho.", "Thánh Gióng.", "Tứ vị Thánh Nương.", "Mẫu Liễu Hạnh."], correct: 2 },
+                    { q: "Trong tâm thức người dân ven biển Nghệ An, 'Bà Giàng Lạch' là tên gọi dân gian của vị thần nào?", options: ["Thần Mặt trời.", "Thần Núi (Sơn Thần).", "Thần Nông nghiệp.", "Thần Sông Biển (Thủy Thần)."], correct: 3 },
+                    { q: "Mục đích lớn nhất của ngư dân khi tham gia các lễ hội đền, phủ ở vùng biển là gì?", options: ["Cầu mong sóng yên biển lặng, tôm cá đầy khoang.", "Thi tài đua thuyền để nhận thưởng lớn.", "Giao lưu buôn bán hàng hóa hải sản.", "Chỉ để vui chơi giải trí sau ngày làm việc."], correct: 0 },
+                    { q: "Tín ngưỡng Phồn thực ở Nghệ An được thể hiện qua ước muốn nào của người xưa?", options: ["Mong chiến thắng giặc ngoại xâm.", "Mong mùa màng bội thu, con người sinh sôi nảy nở.", "Cầu xin thăng quan tiến chức.", "Cầu mong buôn may bán đắt."], correct: 1 }
+                ]
+            },
+            {
+                id: 3,
+                name: "Nhóm 3: Di sản Phật giáo",
+                bgGradient: "from-yellow-400 to-orange-500",
+                cardColor: "bg-orange-500",
+                icon: "🪷",
+                image: "https://images.unsplash.com/photo-1545562083-a600704fa486?auto=format&fit=crop&w=1200&q=80",
+                questions: [
+                    { q: "Các ngôi chùa Phật giáo ở Nghệ An có đặc điểm phân bố chủ yếu ở khu vực nào?", options: ["Tập trung ở các huyện miền núi cao.", "Phân bố dày đặc ở vùng đồng bằng ven sông và ven biển.", "Chỉ xuất hiện ở trung tâm thành phố Vinh.", "Nằm sâu trong các khu rừng cấm."], correct: 1 },
+                    { q: "Lối kiến trúc và cách bày trí tượng Phật 'Tiền Phật, hậu Thần' trong các chùa cổ ở Nghệ An thể hiện điều gì?", options: ["Sự dung hợp hài hòa giữa Phật giáo và tín ngưỡng bản địa.", "Phật giáo hoàn toàn lấn át tín ngưỡng dân gian.", "Quy định bắt buộc của triều đình phong kiến.", "Sự thiếu thốn kinh phí xây dựng đền đài riêng."], correct: 0 },
+                    { q: "Ngôi chùa nào tọa lạc trên đỉnh núi ở Nam Đàn, cảnh quan hùng vĩ và là trung tâm Phật giáo lớn của tỉnh?", options: ["Chùa Hương Tích.", "Chùa Cổ Am.", "Chùa Đại Tuệ.", "Chùa Bái Đính."], correct: 2 },
+                    { q: "Ngôi chùa cổ nổi tiếng linh thiêng ở thành phố Vinh, còn có tên gọi dân dã là 'Chùa Sư Nữ' là chùa nào?", options: ["Chùa Cần Linh.", "Chùa Chí Linh.", "Chùa Diệc.", "Chùa Đảo Ngư."], correct: 0 },
+                    { q: "Giá trị đạo đức cốt lõi mà Phật giáo đã thấm nhuần vào đời sống người dân xứ Nghệ là gì?", options: ["Thượng võ, sẵn sàng hi sinh vì nước.", "Lối sống từ bi, hỷ xả, làm lành lánh dữ.", "Đề cao sức mạnh vật chất, làm giàu.", "Sống xa lánh xã hội, ẩn tu."], correct: 1 }
+                ]
+            },
+            {
+                id: 4,
+                name: "Nhóm 4: Văn hóa Công giáo",
+                bgGradient: "from-blue-500 to-indigo-700",
+                cardColor: "bg-blue-600",
+                icon: "⛪",
+                image: "https://images.unsplash.com/photo-1548625361-ecbfbd2d7a22?auto=format&fit=crop&w=1200&q=80",
+                questions: [
+                    { q: "Công giáo (Đạo Thiên Chúa) bắt đầu được truyền vào vùng đất Nghệ An từ khoảng thời gian nào?", options: ["Thế kỉ X.", "Thế kỉ XVI - XVII.", "Thế kỉ XIX.", "Đầu thế kỉ XX."], correct: 1 },
+                    { q: "Trung tâm quyền lực và sinh hoạt tôn giáo lớn nhất của Công giáo Nghệ An nằm ở địa phương nào?", options: ["Giáo phận Vinh (Xã Đoài, Nghi Lộc).", "Cửa Lò.", "Giáo xứ Cẩm Sơn (Đô Lương).", "Diễn Châu."], correct: 0 },
+                    { q: "Các ngôi nhà thờ cổ kính tại Nghệ An (như nhà thờ Chính tòa Xã Đoài) thường mang phong cách kiến trúc gì?", options: ["Kiến trúc đình làng Việt mái cong.", "Kiến trúc đền đài Ấn Độ giáo.", "Kiến trúc Gothic phương Tây kết hợp bản địa.", "Kiến trúc hiện đại khối hộp."], correct: 2 },
+                    { q: "Đồng bào Công giáo Nghệ An thường tích cực tham gia vào lĩnh vực nào của xã hội?", options: ["Chỉ tổ chức các lễ hội nội bộ.", "Hoạt động từ thiện, bác ái, giáo dục và y tế.", "Lập các hội nhóm quân sự.", "Sống cô lập, không giao lưu với người ngoại đạo."], correct: 1 },
+                    { q: "Châm ngôn sống nào dưới đây phản ánh rõ nhất tinh thần yêu nước của người Công giáo Việt Nam?", options: ["Trung quân ái quốc.", "Tốt đời đẹp đạo, Kính Chúa yêu người.", "Sống ẩn mình chờ thời.", "Tứ hải giai huynh đệ."], correct: 1 }
+                ]
+            }
+        ];
+
+        function App() {
+            const [gameState, setGameState] = useState('intro');
+            const [teamScores, setTeamScores] = useState({ 1: null, 2: null, 3: null, 4: null });
+            const [currentTeam, setCurrentTeam] = useState(null);
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            const [timeLeft, setTimeLeft] = useState(180);
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+            const [isAnswered, setIsAnswered] = useState(false);
+
+            useEffect(() => {
+                let timer;
+                if (gameState === 'playing' && timeLeft > 0) {
+                    timer = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
+                } else if (timeLeft === 0 && gameState === 'playing') {
+                    handleFinishQuiz();
+                }
+                return () => clearInterval(timer);
+            }, [gameState, timeLeft]);
+
+            const startTeamQuiz = (teamId) => {
+                setCurrentTeam(GAME_DATA.find(t => t.id === teamId));
+                setCurrentQIndex(0); setScore(0); setTimeLeft(180);
+                setSelectedAnswer(null); setIsAnswered(false);
+                setGameState('playing');
+            };
+
+            const handleAnswer = (idx) => {
+                if (isAnswered) return;
+                setSelectedAnswer(idx);
+                setIsAnswered(true);
+                const isCorrect = idx === currentTeam.questions[currentQIndex].correct;
+                if (isCorrect) setScore(s => s + 2);
+
+                setTimeout(() => {
+                    if (currentQIndex < 4) {
+                        setCurrentQIndex(c => c + 1);
+                        setSelectedAnswer(null);
+                        setIsAnswered(false);
+                    } else {
+                        handleFinishQuiz(isCorrect ? score + 2 : score);
+                    }
+                }, 1500);
+            };
+
+            const handleFinishQuiz = (fScore = score) => {
+                setTeamScores(prev => ({...prev, [currentTeam.id]: { score: fScore, timeLeft }}));
+                setGameState('result');
+            };
+
+            const formatTime = (s) => `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
+
+            // --- MÀN HÌNH INTRO ---
+            if (gameState === 'intro') return (
+                <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6 text-center">
+                    <div className="bg-white rounded-[3rem] p-12 max-w-4xl shadow-2xl border-8 border-amber-500">
+                        <div className="text-8xl mb-6">🗺️</div>
+                        <h1 className="text-6xl md:text-7xl font-black text-amber-600 mb-4">MẬT MÃ DI SẢN</h1>
+                        <h2 className="text-3xl font-bold text-slate-600 mb-8 uppercase tracking-widest">Hành trình Xứ Nghệ</h2>
+                        <div className="bg-amber-50 p-6 rounded-2xl mb-10 text-left text-2xl space-y-3">
+                            <p>🚩 Chia lớp thành <b>4 nhóm</b> thám hiểm.</p>
+                            <p>⏱️ Mỗi nhóm có <b>3 phút</b> để giải mã 5 câu hỏi.</p>
+                            <p>🏆 Mỗi câu đúng được <b>2 điểm</b>.</p>
+                        </div>
+                        <button onClick={() => setGameState('map')} className="bg-amber-500 hover:bg-amber-600 text-white px-12 py-5 rounded-full text-3xl font-black transition-transform hover:scale-105 shadow-xl">
+                            BẮT ĐẦU NGAY ➔
+                        </button>
+                    </div>
+                </div>
+            );
+
+            // --- MÀN HÌNH BẢN ĐỒ ---
+            if (gameState === 'map') return (
+                <div className="min-h-screen bg-slate-800 p-8">
+                    <h2 className="text-5xl font-black text-white text-center mb-12">CHỌN TRẠM KHÁM PHÁ</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                        {GAME_DATA.map(team => (
+                            <div key={team.id} onClick={() => startTeamQuiz(team.id)} className="cursor-pointer group relative overflow-hidden rounded-3xl bg-white shadow-xl transition-all hover:-translate-y-2">
+                                <div className={`h-48 bg-gradient-to-r ${team.bgGradient} flex items-center justify-center text-7xl`}>
+                                    {team.icon}
+                                </div>
+                                <div className="p-6 flex justify-between items-center">
+                                    <h3 className="text-2xl font-black text-slate-800">{team.name}</h3>
+                                    {teamScores[team.id] ? (
+                                        <span className="bg-green-500 text-white px-4 py-2 rounded-xl font-bold">Điểm: {teamScores[team.id].score}</span>
+                                    ) : (
+                                        <span className="text-amber-600 font-bold">Chưa chơi ➔</span>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    {Object.values(teamScores).some(s => s !== null) && (
+                        <div className="text-center mt-12">
+                            <button onClick={() => setGameState('final')} className="bg-green-500 text-white px-10 py-4 rounded-full text-2xl font-black shadow-lg">XEM TỔNG KẾT</button>
+                        </div>
+                    )}
+                </div>
+            );
+
+            // --- MÀN HÌNH CHƠI ---
+            if (gameState === 'playing') {
+                const q = currentTeam.questions[currentQIndex];
+                return (
+                    <div className={`min-h-screen bg-gradient-to-br ${currentTeam.bgGradient} p-6 flex flex-col`}>
+                        <div className="bg-white/20 backdrop-blur-md rounded-3xl p-6 flex justify-between items-center mb-6 text-white">
+                            <div className="text-2xl font-black uppercase">{currentTeam.name} - Câu {currentQIndex+1}/5</div>
+                            <div className="text-3xl font-black">⏱️ {formatTime(timeLeft)} | ⭐ {score}đ</div>
+                        </div>
+                        <div className="flex-grow flex flex-col items-center justify-center">
+                            <div className="bg-white rounded-[3rem] p-10 w-full max-w-5xl shadow-2xl min-h-[50vh] flex flex-col justify-center">
+                                <h3 className="text-4xl md:text-5xl font-black text-slate-800 text-center mb-12 leading-tight">{q.q}</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {q.options.map((opt, i) => {
+                                        let style = "bg-slate-100 border-4 border-slate-200 text-slate-700";
+                                        if (isAnswered) {
+                                            if (i === q.correct) style = "bg-green-500 border-green-600 text-white scale-105 shadow-lg";
+                                            else if (i === selectedAnswer) style = "bg-red-500 border-red-600 text-white opacity-70";
+                                            else style = "bg-slate-100 opacity-40";
+                                        }
+                                        return (
+                                            <button key={i} onClick={() => handleAnswer(i)} disabled={isAnswered} className={`p-6 rounded-3xl text-2xl font-bold transition-all text-left flex items-center ${style}`}>
+                                                <span className="w-12 h-12 rounded-full bg-black/10 flex items-center justify-center mr-4">{String.fromCharCode(65+i)}</span>
+                                                {opt}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            // --- KẾT QUẢ NHÓM ---
+            if (gameState === 'result') return (
+                <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6">
+                    <div className="bg-white rounded-[3rem] p-16 text-center max-w-2xl shadow-2xl">
+                        <div className="text-9xl mb-6">{currentTeam.icon}</div>
+                        <h2 className="text-4xl font-black mb-2">{currentTeam.name}</h2>
+                        <div className="text-[10rem] font-black text-amber-500 leading-none mb-8">{score}đ</div>
+                        <button onClick={() => setGameState('map')} className="bg-slate-800 text-white px-12 py-4 rounded-full text-2xl font-bold">TIẾP TỤC</button>
+                    </div>
+                </div>
+            );
+
+            // --- TỔNG KẾT CUỐI CÙNG ---
+            if (gameState === 'final') return (
+                <div className="min-h-screen bg-slate-900 p-8 flex items-center justify-center">
+                    <div className="bg-white rounded-[3rem] p-12 max-w-5xl w-full shadow-2xl">
+                        <h2 className="text-6xl font-black text-center mb-12 text-slate-800">🏆 BẢNG VÀNG</h2>
+                        <div className="space-y-6">
+                            {GAME_DATA.map(team => {
+                                const res = teamScores[team.id];
+                                return (
+                                    <div key={team.id} className="flex items-center justify-between p-6 bg-slate-50 rounded-3xl border-2 border-slate-100">
+                                        <div className="flex items-center">
+                                            <span className="text-5xl mr-6">{team.icon}</span>
+                                            <span className="text-3xl font-black">{team.name}</span>
+                                        </div>
+                                        <div className="text-5xl font-black text-amber-600">{res ? res.score : 0}đ</div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <button onClick={() => location.reload()} className="mt-12 w-full bg-amber-500 text-white py-5 rounded-2xl text-2xl font-black">CHƠI LẠI TỪ ĐẦU</button>
+                    </div>
+                </div>
+            );
+
+            return null;
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
